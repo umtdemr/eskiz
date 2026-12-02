@@ -10,6 +10,7 @@ import { Line } from '@/core/shapes/line/Line'
 import { Pen } from '@/core/shapes/path/Pen'
 import { TextBox } from '@/core/shapes/text/TextBox'
 import { TextAlign } from '@/core/constants'
+import { Layer } from '@/core/stage/Layer'
 import type { CommandCtx, NoParams } from '@/core/command/Command'
 import type { Engine } from '@/core/engine/Engine'
 import type { ToolService } from '@/core/services/ToolService'
@@ -29,6 +30,16 @@ export function createEngineMock(services: Record<string, unknown> = {}) {
     let nextId = 0
     const mock = {
         canvas: { requestRender: vi.fn() },
+        camera: {
+            zoom: 1,
+            viewport: { left: -1e4, top: -1e4, right: 1e4, bottom: 1e4 },
+        },
+        stage: {
+            widgetsDefaultLayer: new Layer({ name: 'widgets' }),
+            nonCanvasDynamicContainer: {
+                guideLayer: { update: vi.fn(), clear: vi.fn() },
+            },
+        },
         settings: new Settings(),
         textEditor: { changeTextColor: vi.fn() },
         transactionHandler: {

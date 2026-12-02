@@ -38,6 +38,7 @@ export const useBoundStore = create<ZState>()(
                 colors: state.colors,
                 gridType: state.gridType,
                 isGridSnapEnabled: state.isGridSnapEnabled,
+                isObjectSnapEnabled: state.isObjectSnapEnabled,
             }),
         },
     ),
@@ -45,8 +46,8 @@ export const useBoundStore = create<ZState>()(
 
 // gives the engine the saved settings and saves every change
 export function bindSettings(engine: Engine) {
-    const { gridType, isGridSnapEnabled, setSettings } =
+    const { gridType, isGridSnapEnabled, isObjectSnapEnabled, setSettings } =
         useBoundStore.getState()
-    engine.settings.set({ gridType, isGridSnapEnabled })
+    engine.settings.set({ gridType, isGridSnapEnabled, isObjectSnapEnabled })
     engine.settings.changed.add(setSettings)
 }

@@ -33,6 +33,9 @@ interface BoardSettingsMenuProps {
 export function BoardSettingsMenu({ engine }: BoardSettingsMenuProps) {
     const gridType = useBoundStore((state) => state.gridType)
     const isGridSnapEnabled = useBoundStore((state) => state.isGridSnapEnabled)
+    const isObjectSnapEnabled = useBoundStore(
+        (state) => state.isObjectSnapEnabled,
+    )
     const [showShortcuts, setShowShortcuts] = useState(false)
     const [showExport, setShowExport] = useState(false)
 
@@ -75,6 +78,16 @@ export function BoardSettingsMenu({ engine }: BoardSettingsMenuProps) {
                                     }
                                 >
                                     Snap to grid
+                                </DropdownMenuCheckboxItem>
+                                <DropdownMenuCheckboxItem
+                                    checked={isObjectSnapEnabled}
+                                    onCheckedChange={(checked) =>
+                                        engine.settings.set({
+                                            isObjectSnapEnabled: checked,
+                                        })
+                                    }
+                                >
+                                    Snap to objects
                                 </DropdownMenuCheckboxItem>
                             </DropdownMenuSubContent>
                         </DropdownMenuPortal>

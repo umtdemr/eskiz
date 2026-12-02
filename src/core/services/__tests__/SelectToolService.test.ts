@@ -76,6 +76,21 @@ describe('SelectToolService', () => {
         expect(selection.selected).toEqual([])
     })
 
+    it('ends the drag when the tool changes', () => {
+        const dragHandler = { end: vi.fn(), handle: vi.fn() }
+        Object.assign(service, {
+            mouseController: { off: vi.fn() },
+            dragHandler,
+            isDragHandlerOwned: true,
+        })
+
+        service.reset()
+        service.onMouseMove(press())
+
+        expect(dragHandler.end).toHaveBeenCalledOnce()
+        expect(dragHandler.handle).not.toHaveBeenCalled()
+    })
+
     describe('shift click', () => {
         it('adds to the selection', () => {
             const a = makeRect(engine)

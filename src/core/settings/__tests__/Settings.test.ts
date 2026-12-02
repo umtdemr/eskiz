@@ -3,10 +3,11 @@ import { Settings } from '../Settings'
 import { BoardGridType } from '@/core/constants'
 
 describe('Settings', () => {
-    it('starts with line grid and no snapping', () => {
+    it('starts with line grid, object snap on and grid snap off', () => {
         const settings = new Settings()
         expect(settings.gridType).toBe(BoardGridType.LINES)
         expect(settings.isGridSnapEnabled).toBe(false)
+        expect(settings.isObjectSnapEnabled).toBe(true)
     })
 
     it('changes only what is given', () => {
@@ -21,6 +22,7 @@ describe('Settings', () => {
         expect(changed).toHaveBeenCalledWith({
             gridType: BoardGridType.LINES,
             isGridSnapEnabled: true,
+            isObjectSnapEnabled: true,
         })
     })
 

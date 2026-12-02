@@ -6,11 +6,13 @@ export type GridType = (typeof BoardGridType)[keyof typeof BoardGridType]
 export type SettingsValues = {
     gridType: GridType
     isGridSnapEnabled: boolean
+    isObjectSnapEnabled: boolean
 }
 
 export const defaultSettings: SettingsValues = {
     gridType: BoardGridType.LINES,
     isGridSnapEnabled: false,
+    isObjectSnapEnabled: true,
 }
 
 export class Settings {
@@ -25,6 +27,10 @@ export class Settings {
 
     get isGridSnapEnabled() {
         return this.values.isGridSnapEnabled
+    }
+
+    get isObjectSnapEnabled() {
+        return this.values.isObjectSnapEnabled
     }
 
     /** changes the given values, leaves the rest */

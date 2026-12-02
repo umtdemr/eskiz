@@ -544,6 +544,11 @@ export class Line extends Widget {
         return !this._headBinding && !this._tailBinding
     }
 
+    // lines snap onto shapes, never the other way
+    canSnapTo(): boolean {
+        return false
+    }
+
     canChangeArrows(): boolean {
         return true
     }

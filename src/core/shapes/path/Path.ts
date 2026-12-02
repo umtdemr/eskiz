@@ -66,6 +66,11 @@ export abstract class Path extends Widget {
         return true
     }
 
+    // drawings snap onto shapes, never the other way
+    canSnapTo(): boolean {
+        return false
+    }
+
     changeThickness(newThickness: number): boolean {
         this._properties.strokeWidth = newThickness
         return true

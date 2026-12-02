@@ -6,6 +6,7 @@ import { Engine } from '../engine/Engine'
 import { SelectionService } from '../services/SelectionService'
 import { TrailLayer } from './TrailLayer'
 import { MagnetLayer } from './MagnetLayer'
+import { GuideLayer } from './GuideLayer'
 
 /**
  * NonCanvasDynamicContainer handles dynamic non canvas layer for the app. Like multi selector, selection.
@@ -15,6 +16,7 @@ export class NonCanvasDynamicContainer extends Layer {
     private _selectionLayer: SelectionLayer
     private _trailLayer: TrailLayer
     private _magnetLayer: MagnetLayer
+    private _guideLayer: GuideLayer
 
     constructor(engine: Engine, selectionService: SelectionService) {
         super({ name: STAGE_LAYERS.NON_CANVAS_CONTAINER_DYNAMIC })
@@ -33,6 +35,9 @@ export class NonCanvasDynamicContainer extends Layer {
 
         this._magnetLayer = new MagnetLayer(engine)
         this.addChildren(this._magnetLayer)
+
+        this._guideLayer = new GuideLayer()
+        this.addChildren(this._guideLayer)
     }
 
     get multiSelector(): MultiSelector {
@@ -49,5 +54,9 @@ export class NonCanvasDynamicContainer extends Layer {
 
     get magnetLayer(): MagnetLayer {
         return this._magnetLayer
+    }
+
+    get guideLayer(): GuideLayer {
+        return this._guideLayer
     }
 }

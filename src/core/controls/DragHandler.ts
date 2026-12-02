@@ -9,6 +9,21 @@ import {
 import { EditingMethods } from '@/core/transaction/State'
 import { Line } from '../shapes/line/Line'
 import { snap } from '../canvas/grid'
+import {
+    Gaps,
+    gapsBetween,
+    SNAP_DISTANCE,
+    snapGuides,
+    snapOffset,
+} from '../canvas/snap'
+import { BoundingBox, LTRBRect, shiftRect } from '../geometry/BoundingBox'
+
+const plain = ({ left, top, right, bottom }: LTRBRect): LTRBRect => ({
+    left,
+    top,
+    right,
+    bottom,
+})
 
 export class DragHandler {
     private engine: Engine
@@ -20,6 +35,10 @@ export class DragHandler {
         initialWidgetPositions: { left: number; top: number }[]
         // top left of all the moving widgets, the point snapped to the grid
         initialCorner: Point
+        // bounds of all the moving widgets, and what they can snap to
+        initialBox: LTRBRect
+        targets: LTRBRect[]
+        gaps: Gaps
         lines: Set<string>
     } = {
         movingShape: [],
@@ -28,6 +47,9 @@ export class DragHandler {
         initialPointer: { x: 0, y: 0 },
         initialWidgetPositions: [],
         initialCorner: { x: 0, y: 0 },
+        initialBox: { left: 0, top: 0, right: 0, bottom: 0 },
+        targets: [],
+        gaps: { x: [], y: [] },
         lines: new Set(),
     }
 
@@ -70,6 +92,14 @@ export class DragHandler {
             x: Math.min(...positions.map((p) => p.left)),
             y: Math.min(...positions.map((p) => p.top)),
         }
+        this.movingObjectState.initialBox = plain(
+            BoundingBox.createWithMerge(...widgets.map((w) => w.bounds)),
+        )
+        this.movingObjectState.targets = this.collectTargets(widgets)
+        this.movingObjectState.gaps = gapsBetween(
+            this.movingObjectState.targets,
+        )
+        this.engine.stage.nonCanvasDynamicContainer.guideLayer.clear()
 
         // if starting with one widget and it is not selected
         if (widgets.length === 1 && !!widgets[0].selected) {
@@ -94,11 +124,42 @@ export class DragHandler {
         let deltaX = data.pointer.x - this.movingObjectState.initialPointer.x
         let deltaY = data.pointer.y - this.movingObjectState.initialPointer.y
 
-        if (this.engine.settings.isGridSnapEnabled) {
-            const { x, y } = this.movingObjectState.initialCorner
-            deltaX = snap(x + deltaX) - x
-            deltaY = snap(y + deltaY) - y
-        }
+        const { initialBox, targets, gaps } = this.movingObjectState
+        const { settings } = this.engine
+        const guideLayer =
+            this.engine.stage.nonCanvasDynamicContainer.guideLayer
+
+        // ctrl/cmd turns all snapping off while held
+        const free = data.e.ctrlKey || data.e.metaKey
+        const objectSnap = settings.isObjectSnapEnabled && !free
+        // always from the raw delta, so pulling away lets go
+        const { dx, dy } = objectSnap
+            ? snapOffset(
+                  shiftRect(initialBox, deltaX, deltaY),
+                  targets,
+                  SNAP_DISTANCE / this.engine.camera.zoom,
+                  gaps,
+              )
+            : { dx: null, dy: null }
+
+        const gridSnap = settings.isGridSnapEnabled && !free
+        const { x, y } = this.movingObjectState.initialCorner
+
+        // snap. object snap wins over grid snap
+        if (dx !== null) deltaX += dx
+        else if (gridSnap) deltaX = snap(x + deltaX) - x
+        if (dy !== null) deltaY += dy
+        else if (gridSnap) deltaY = snap(y + deltaY) - y
+
+        if (objectSnap)
+            guideLayer.update(
+                snapGuides(
+                    shiftRect(initialBox, deltaX, deltaY),
+                    targets,
+                    gaps,
+                ),
+            )
+        else guideLayer.clear()
 
         // apply new positions
         this.movingObjectState.movingShape.forEach((widget, index) => {
@@ -152,7 +213,9 @@ export class DragHandler {
         }
     }
 
-    end(_data: CanvasMouseEvent): boolean {
+    end(): boolean {
+        this.engine.stage.nonCanvasDynamicContainer.guideLayer.clear()
+        this.engine.canvas.requestRender()
         if (
             this.movingObjectState.isObjectMoved &&
             !this.movingObjectState.isObjectAlreadySelected
@@ -174,6 +237,25 @@ export class DragHandler {
         return this._handled
     }
 
+    // widgets on screen the moving ones can snap to, copied once per drag
+    private collectTargets(moving: Widget[]) {
+        const { viewport } = this.engine.camera
+        const skip = new Set(moving)
+        const targets: LTRBRect[] = []
+        for (const child of this.engine.stage.widgetsDefaultLayer.children) {
+            if (
+                child instanceof Widget &&
+                child.visible &&
+                child.canAlign() &&
+                child.canSnapTo() &&
+                !skip.has(child) &&
+                child.bounds.intersects(viewport)
+            )
+                targets.push(plain(child.bounds))
+        }
+        return targets
+    }
+
     private clearMovingObjectState() {
         this.movingObjectState.lines.clear()
         this.movingObjectState = {
@@ -183,6 +265,9 @@ export class DragHandler {
             initialPointer: { x: 0, y: 0 },
             initialWidgetPositions: [],
             initialCorner: { x: 0, y: 0 },
+            initialBox: { left: 0, top: 0, right: 0, bottom: 0 },
+            targets: [],
+            gaps: { x: [], y: [] },
             lines: this.movingObjectState.lines,
         }
     }

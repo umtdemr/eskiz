@@ -4,6 +4,13 @@ export type LTRBRect = {
     right: number
     bottom: number
 }
+
+export const shiftRect = (r: LTRBRect, dx: number, dy: number): LTRBRect => ({
+    left: r.left + dx,
+    top: r.top + dy,
+    right: r.right + dx,
+    bottom: r.bottom + dy,
+})
 /**
  * Boundingbox is a helper class to make rectangular bounding box calculations
  * and processes easy.

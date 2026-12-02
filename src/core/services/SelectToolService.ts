@@ -215,7 +215,7 @@ export class SelectToolService extends Service {
 
         let isObjectMoved = false
         if (this.isDragHandlerOwned) {
-            isObjectMoved = this.dragHandler.end(data)
+            isObjectMoved = this.dragHandler.end()
             this.isDragHandlerOwned = false
         }
 
@@ -344,6 +344,11 @@ export class SelectToolService extends Service {
         this.mouseController.off('mouseUp', this.onMouseUp, this)
         this.mouseController.off('mouseCancel', this.onMouseCancel, this)
         this.mouseController.off('contextMenu', this.onContextMenu, this)
+        // a drag cut off by a tool change never gets its mouse up
+        if (this.isDragHandlerOwned) {
+            this.dragHandler.end()
+            this.isDragHandlerOwned = false
+        }
     }
 
     dispose(): void {
